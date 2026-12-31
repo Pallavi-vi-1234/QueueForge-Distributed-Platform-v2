@@ -256,8 +256,8 @@ QueueForge/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Pallavi-vi-1234/QueueForge-Distributed-Platform.git
-cd QueueForge-Distributed-Platform
+git clone https://github.com/Pallavi-vi-1234/QueueForge-Distributed-Platform-v2.git
+cd QueueForge-Distributed-Platform-v2
 ```
 
 ### 2. Create and activate a virtual environment
