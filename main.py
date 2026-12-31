@@ -139,9 +139,10 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "https://queueforge-distributed-platform-1.onrender.com"
-    ],
+    "http://localhost:5173",
+    "https://queueforge-distributed-platform-1.onrender.com",
+    "https://queueforge-dashboard-v2.onrender.com"
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
