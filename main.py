@@ -1,8 +1,7 @@
-
 import json
 import threading
 from uuid import uuid4
-from datetime import datetime, timezone
+from datetime import datetime
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,7 +20,6 @@ from config import (
     current_timestamp,
 )
 
-
 # --------------------------------------------------
 # CONFIGURATION
 # --------------------------------------------------
@@ -32,11 +30,14 @@ _redis_lock = threading.Lock()
 
 def get_redis():
     global redis
+
     if redis is not None:
         return redis
+
     with _redis_lock:
         if redis is None:
             redis = create_redis_client()
+
     return redis
 
 
@@ -47,7 +48,7 @@ def get_redis():
 CREATE_JOB_SCRIPT = (LUA_TIME_HELPER + """
 local use_idempotency = ARGV[5]
 
--- Check existing idempotency mapping BEFORE time-based scheduling validation.
+-- Check existing idempotency mapping before scheduling validation.
 if use_idempotency == "1" then
     local existing_job_id = redis.call("GET", KEYS[1])
 
@@ -61,17 +62,18 @@ if use_idempotency == "1" then
             return existing_job
         end
 
-        -- Remove stale mapping.
         redis.call("DEL", KEYS[1])
     end
 end
 
 local now_info = get_redis_time()
 
--- Validate scheduled_at against Redis TIME using fixed six-decimal precision.
+-- Validate scheduled_at against Redis TIME.
 local scheduled_score = nil
+
 if ARGV[3] == "scheduled" then
     local scheduled_ts = tonumber(ARGV[4])
+
     if (
         scheduled_ts == nil
         or scheduled_ts ~= scheduled_ts
@@ -83,6 +85,7 @@ if ARGV[3] == "scheduled" then
 
     scheduled_score = format_score(scheduled_ts)
     local scheduled_num = tonumber(scheduled_score)
+
     if (
         scheduled_num == nil
         or scheduled_num ~= scheduled_num
@@ -100,6 +103,7 @@ end
 local job = cjson.decode(ARGV[2])
 job["created_at"] = now_info.iso
 job["updated_at"] = now_info.iso
+
 local job_json = cjson.encode(job)
 
 -- Store job data.
@@ -136,13 +140,20 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
+# --------------------------------------------------
+# CORS CONFIGURATION
+# --------------------------------------------------
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "https://queueforge-distributed-platform-1.onrender.com",
-    "https://queueforge-dashboard-v2.onrender.com"
-],
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "https://queueforge-distributed-platform-1.onrender.com",
+        "https://queueforge-dashboard-v2.onrender.com",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -206,7 +217,6 @@ def readiness_check():
 @app.post("/jobs")
 def create_job(request: JobRequest):
 
-    # Validate scheduled time timezone syntax before calling Redis.
     scheduled_timestamp_arg = "0"
 
     if request.scheduled_at is not None:
@@ -218,9 +228,10 @@ def create_job(request: JobRequest):
                 detail="scheduled_at must include a timezone"
             )
 
-        scheduled_timestamp_arg = f"{scheduled_time.timestamp():.6f}"
+        scheduled_timestamp_arg = (
+            f"{scheduled_time.timestamp():.6f}"
+        )
 
-    # Generate job (created_at / updated_at are set inside Lua via Redis TIME).
     job_id = str(uuid4())
 
     job = {
@@ -236,7 +247,6 @@ def create_job(request: JobRequest):
 
     job_json = json.dumps(job)
 
-    # Redis keys.
     idempotency_key = (
         build_idempotency_key(request.idempotency_key)
         if request.idempotency_key
@@ -245,7 +255,6 @@ def create_job(request: JobRequest):
 
     job_key = build_job_key(job_id)
 
-    # Execute atomic Redis operation.
     result = get_redis().eval(
         CREATE_JOB_SCRIPT,
         keys=[
