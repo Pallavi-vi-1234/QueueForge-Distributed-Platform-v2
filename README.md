@@ -2,17 +2,17 @@
 
 A backend-focused distributed background job processing platform built with **FastAPI, Redis (Upstash REST), Lua scripts, Python Workers, and React**.
 
-[![API](https://img.shields.io/badge/API-Live-success)](https://queueforge-distributed-platform.onrender.com/health)
-[![Dashboard](https://img.shields.io/badge/Dashboard-Live-blue)](https://queueforge-distributed-platform-1.onrender.com/)
+[![API](https://img.shields.io/badge/API-Live-success)](https://queueforge-distributed-platform-v2.onrender.com/health)
+[![Dashboard](https://img.shields.io/badge/Dashboard-Live-blue)](https://queueforge-dashboard-v2.onrender.com/)
 [![Offline Tests](https://img.shields.io/badge/Offline%20Tests-231%20Passed-brightgreen)](#testing)
 [![Staging Tests](https://img.shields.io/badge/Live%20Staging%20Tests-14%20Pending-yellow)](#live-staging-suite-pending)
 
 ## Live Demo
 
-- **Dashboard:** https://queueforge-distributed-platform-1.onrender.com/
-- **API:** https://queueforge-distributed-platform.onrender.com/
-- **API Documentation:** https://queueforge-distributed-platform.onrender.com/docs
-- **Health Check:** https://queueforge-distributed-platform.onrender.com/health
+- **Dashboard:** https://queueforge-dashboard-v2.onrender.com/
+- **API:** https://queueforge-distributed-platform-v2.onrender.com/
+- **API Documentation:** https://queueforge-distributed-platform-v2.onrender.com/docs
+- **Health Check:** https://queueforge-distributed-platform-v2.onrender.com/health
 
 ## Overview
 
